@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>정체 감지 컨베이어</title>
+  <meta name="description" content="초음파 센서로 물체가 머문 시간을 재고, 4초를 넘기면 감속하고 8초를 넘기면 벨트를 멈춥니다.">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./player.js"></script>
+</head>
+<body class="conveyor">
+<header><nav class="wrap" aria-label="주 메뉴">
+  <a class="brand" href="#video">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+      <rect x="2" y="13" width="20" height="7" rx="3.5"/><path d="M7 13V5h9v8M6 16v1m6-1v1m6-1v1"/>
+    </svg>작동 영상</a>
+  <a href="#method">구현 원리</a><a class="repo" href="https://github.com/yuki-croft/conveyor-controller">GitHub ↗</a>
+</nav></header>
+<main class="wrap">
+  <section id="video" aria-labelledby="title">
+    <div class="intro">
+      <small>ARDUINO UNO  /  CONVEYOR CONTROL</small>
+      <h1 id="title">정체 감지 컨베이어</h1>
+      <p>초음파 센서로 물체가 머문 시간을 재고, 4초를 넘기면 감속하고 8초를 넘기면 벨트를 멈춥니다.</p>
+    </div>
+    <div class="viewer">
+      <div class="screen">
+        <video controls playsinline muted preload="metadata" poster="./media/ready.jpg" src="./media/conveyor.mp4" aria-label="정체 감지 컨베이어 작동 영상" aria-describedby="details"></video>
+      </div>
+      <div class="chapters" role="group" aria-label="장면 선택">
+        <div class="between"><h2>장면별 재생</h2><small>03:10 · 무음</small></div>
+        <button type="button" data-start="0"><time datetime="PT0S">00:00</time>장치와 버튼 살펴보기</button>
+        <button type="button" data-start="10"><time datetime="PT10S">00:10</time>벨트 운전 시작</button>
+        <button type="button" data-start="40"><time datetime="PT40S">00:40</time>모터 출력 조절</button>
+        <button type="button" data-start="90"><time datetime="PT90S">01:30</time>정체 경고와 감속</button>
+        <button type="button" data-start="149"><time datetime="PT149S">02:29</time>긴급 정지 유지</button>
+        <button type="button" data-start="161"><time datetime="PT161S">02:41</time>리셋 후 대기</button>
+      </div>
+    </div>
+    <p role="status"></p>
+    <div class="between note" id="details"><span>수정 전 시제품의 실제 동작입니다. 아래 제어 조건은 공개 펌웨어 기준입니다.</span>
+      <a href="./media/conveyor.mp4" download>MP4 다운로드 ↓</a></div>
+  </section>
+  <section id="method" aria-labelledby="principle">
+    <small>CONTROL LOGIC</small>
+    <h2 id="principle">통과와 정체를 어떻게 구분할까요?</h2>
+    <div class="steps">
+      <article><span class="stat">01  /  70 ms</span><h3>거리를 두 번 비교합니다</h3><p>약 70 ms마다 거리를 읽습니다. 두 값이 모두 1~5 cm이고 차이가 2 cm 미만일 때 정체 시간을 재기 시작합니다.</p><a href="https://github.com/yuki-croft/conveyor-controller/blob/main/firmware/firmware.ino">측정 루프 ↗</a></article>
+      <article><span class="stat">02  /  4 s</span><h3>정체가 길어지면 감속합니다</h3><p>4초를 초과하면 황색 LED를 켜고 모터에 보내는 PWM 명령을 절반으로 낮춥니다. 정체가 풀리면 설정한 출력으로 돌아갑니다.</p><a href="https://github.com/yuki-croft/conveyor-controller/blob/main/firmware/controller.h">상태별 출력 ↗</a></article>
+      <article><span class="stat">03  /  8 s</span><h3>정지 상태를 유지합니다</h3><p>8초를 초과하거나 운전 중 센서가 응답하지 않으면 출력을 0으로 고정합니다. 물체를 치운 뒤에도 리셋과 시작 입력이 각각 필요합니다.</p><a href="https://github.com/yuki-croft/conveyor-controller/blob/main/tests/transition.cpp">정지 전환 시험 ↗</a></article>
+    </div>
+  </section>
+  <section class="evidence">
+    <h2>경고에서 정지로 넘어가는 순간</h2>
+    <p>가상 센서로 최대 출력을 시험했을 때, 긴급 정지에 진입하는 주기에 PWM 명령이 127에서 0으로 바뀌었습니다. 수정한 코드는 실제 장치에서 재시험하지 않았습니다. 교육용 모형으로, 실제 제동 거리는 측정하지 않았습니다.</p>
+    <a href="https://github.com/yuki-croft/conveyor-controller/blob/main/docs/verification.md">센서 연결과 제어 설계 ↗</a>
+  </section>
+</main>
+<footer class="wrap"><a href="https://github.com/yuki-croft/conveyor-controller#readme">프로젝트 문서 ↗</a><a href="#video">영상으로 돌아가기 ↑</a></footer>
+</body>
+</html>
